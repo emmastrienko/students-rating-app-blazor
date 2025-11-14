@@ -1,0 +1,53 @@
+@page "/teachers"
+@using StudentRatingBlazor.Models
+@using StudentRatingBlazor.Services
+@inject ITeacherService TeacherService
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
+<PageTitle>Teachers</PageTitle>
+
+<h1>Teachers</h1>
+
+<p>
+    <a href="/teachers/add">Add Teacher</a>
+</p>
+
+@if (teachers == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var teacher in teachers)
+            {
+                <tr>
+                    <td>@teacher.FirstName</td>
+                    <td>@teacher.LastName</td>
+                    <td>
+                        <a href="/teachers/edit/@teacher.TeacherId">Edit</a> |
+                        <a href="/teachers/delete/@teacher.TeacherId">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<Teacher> teachers;
+
+    protected override async Task OnInitializedAsync()
+    {
+        teachers = await TeacherService.GetTeachersAsync();
+    }
+}

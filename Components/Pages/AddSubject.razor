@@ -1,0 +1,59 @@
+@page "/subjects/add"
+@using StudentRatingBlazor.Models
+@using StudentRatingBlazor.Services
+@inject ISubjectService SubjectService
+@inject ITeacherService TeacherService
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
+<h1>Add Subject</h1>
+
+<EditForm Model="@subject" OnValidSubmit="Add">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="form-group">
+        <label for="subjectName">Subject Name</label>
+        <InputText id="subjectName" @bind-Value="subject.SubjectName" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label for="maxRating">Max Rating</label>
+        <InputNumber id="maxRating" @bind-Value="subject.MaxRating" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label for="teacher">Teacher</label>
+        <InputSelect id="teacher" @bind-Value="subject.TeacherId" class="form-control">
+            <option value="0">Select Teacher</option>
+            @foreach (var teacher in teachers)
+            {
+                <option value="@teacher.TeacherId">@teacher.FirstName @teacher.LastName</option>
+            }
+        </InputSelect>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Submit</button>
+    <button type="button" class="btn btn-secondary" @onclick="Cancel">Cancel</button>
+</EditForm>
+
+@code {
+    private Subject subject = new Subject();
+    private List<Teacher> teachers = new List<Teacher>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        teachers = await TeacherService.GetTeachersAsync();
+    }
+
+    private async Task Add()
+    {
+        await SubjectService.AddSubjectAsync(subject);
+        NavigationManager.NavigateTo("/subjects", forceLoad: true);
+    }
+
+    private void Cancel()
+    {
+        NavigationManager.NavigateTo("/subjects");
+    }
+}

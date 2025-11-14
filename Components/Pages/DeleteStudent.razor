@@ -1,0 +1,71 @@
+@page "/students/delete/{id:int}"
+@using StudentRatingBlazor.Models
+@using StudentRatingBlazor.Services
+@inject IStudentService StudentService
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
+<h1>Delete Student</h1>
+
+@if (student == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <p>Are you sure you want to delete this student?</p>
+    <p><strong>@student.FirstName @student.LastName</strong></p>
+    
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger">@errorMessage</div>
+    }
+    
+    @if (isDeleting)
+    {
+        <p><em>Deleting...</em></p>
+    }
+    else
+    {
+        <button class="btn btn-danger" @onclick="Delete">Delete</button>
+        <button class="btn btn-secondary" @onclick="Cancel">Cancel</button>
+    }
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Student student;
+    private string errorMessage = "";
+    private bool isDeleting = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        student = await StudentService.GetStudentAsync(Id);
+    }
+
+    private async Task Delete()
+    {
+        try
+        {
+            isDeleting = true;
+            errorMessage = "";
+            StateHasChanged(); // Force UI update
+            
+            await StudentService.DeleteStudentAsync(Id);
+            NavigationManager.NavigateTo("/students", forceLoad: true);
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error deleting student: {ex.Message}";
+            isDeleting = false;
+            StateHasChanged();
+        }
+    }
+
+    private void Cancel()
+    {
+        NavigationManager.NavigateTo("/students");
+    }
+}

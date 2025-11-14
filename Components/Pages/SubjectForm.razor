@@ -1,0 +1,44 @@
+@using StudentRatingBlazor.Models
+
+<EditForm Model="@Subject" OnValidSubmit="OnValidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="form-group">
+        <label for="subjectName">Subject Name</label>
+        <InputText id="subjectName" @bind-Value="Subject.SubjectName" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label for="maxRating">Max Rating</label>
+        <InputNumber id="maxRating" @bind-Value="Subject.MaxRating" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label for="teacher">Teacher</label>
+        <InputSelect id="teacher" @bind-Value="Subject.TeacherId" class="form-control">
+            <option value="0">Select Teacher</option>
+            @foreach (var teacher in Teachers)
+            {
+                <option value="@teacher.TeacherId">@teacher.FirstName @teacher.LastName</option>
+            }
+        </InputSelect>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Submit</button>
+    <button type="button" class="btn btn-secondary" @onclick="OnCancel">Cancel</button>
+</EditForm>
+
+@code {
+    [Parameter]
+    public Subject Subject { get; set; }
+
+    [Parameter]
+    public List<Teacher> Teachers { get; set; }
+
+    [Parameter]
+    public EventCallback OnValidSubmit { get; set; }
+
+    [Parameter]
+    public EventCallback OnCancel { get; set; }
+}

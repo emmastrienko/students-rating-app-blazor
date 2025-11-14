@@ -1,0 +1,55 @@
+@page "/subjects"
+@using StudentRatingBlazor.Models
+@using StudentRatingBlazor.Services
+@inject ISubjectService SubjectService
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
+<PageTitle>Subjects</PageTitle>
+
+<h1>Subjects</h1>
+
+<p>
+    <a href="/subjects/add">Add Subject</a>
+</p>
+
+@if (subjects == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Subject Name</th>
+                <th>Max Rating</th>
+                <th>Teacher</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var subject in subjects)
+            {
+                <tr>
+                    <td>@subject.SubjectName</td>
+                    <td>@subject.MaxRating</td>
+                    <td>@subject.Teacher?.FirstName @subject.Teacher?.LastName</td>
+                    <td>
+                        <a href="/subjects/edit/@subject.SubjectId">Edit</a> |
+                        <a href="/subjects/delete/@subject.SubjectId">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<Subject> subjects;
+
+    protected override async Task OnInitializedAsync()
+    {
+        subjects = await SubjectService.GetSubjectsAsync();
+    }
+}

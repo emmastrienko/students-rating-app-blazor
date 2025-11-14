@@ -1,0 +1,52 @@
+@page "/subjects/delete/{id:int}"
+@using StudentRatingBlazor.Models
+@using StudentRatingBlazor.Services
+@inject ISubjectService SubjectService
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
+<h1>Delete Subject</h1>
+
+@if (subject == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <p>Are you sure you want to delete this subject?</p>
+    <p><strong>@subject.SubjectName</strong></p>
+
+    <button class="btn btn-danger" @onclick="Delete">Delete</button>
+    <button class="btn btn-secondary" @onclick="Cancel">Cancel</button>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Subject subject;
+
+    protected override async Task OnInitializedAsync()
+    {
+        subject = await SubjectService.GetSubjectAsync(Id);
+    }
+
+    private async Task Delete()
+    {
+        try
+        {
+            await SubjectService.DeleteSubjectAsync(Id);
+            NavigationManager.NavigateTo("/subjects", forceLoad: true);
+        }
+        catch (Exception ex)
+        {
+            // Handle error - could add error display here
+            Console.WriteLine($"Error deleting subject: {ex.Message}");
+        }
+    }
+
+    private void Cancel()
+    {
+        NavigationManager.NavigateTo("/subjects");
+    }
+}

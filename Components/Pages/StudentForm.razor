@@ -1,0 +1,50 @@
+@using StudentRatingBlazor.Models
+
+<EditForm Model="@Student" OnValidSubmit="OnValidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="form-group">
+        <label for="firstName">First Name</label>
+        <InputText id="firstName" @bind-Value="Student.FirstName" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label for="lastName">Last Name</label>
+        <InputText id="lastName" @bind-Value="Student.LastName" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label for="middleName">Middle Name</label>
+        <InputText id="middleName" @bind-Value="Student.MiddleName" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label for="address">Address</label>
+        <InputText id="address" @bind-Value="Student.Address" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label for="phone">Phone</label>
+        <InputText id="phone" @bind-Value="Student.Phone" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label for="birthDate">Birth Date</label>
+        <InputDate id="birthDate" @bind-Value="Student.BirthDate" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Submit</button>
+    <button type="button" class="btn btn-secondary" @onclick="OnCancel">Cancel</button>
+</EditForm>
+
+@code {
+    [Parameter]
+    public Student Student { get; set; }
+
+    [Parameter]
+    public EventCallback OnValidSubmit { get; set; }
+
+    [Parameter]
+    public EventCallback OnCancel { get; set; }
+}

@@ -1,0 +1,61 @@
+@page "/teachers/edit/{id:int}"
+@using StudentRatingBlazor.Models
+@using StudentRatingBlazor.Services
+@inject ITeacherService TeacherService
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
+<h1>Edit Teacher</h1>
+
+@if (teacher == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <EditForm Model="@teacher" OnValidSubmit="Update">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="form-group">
+            <label for="firstName">First Name</label>
+            <InputText id="firstName" @bind-Value="teacher.FirstName" class="form-control" />
+        </div>
+
+        <div class="form-group">
+            <label for="lastName">Last Name</label>
+            <InputText id="lastName" @bind-Value="teacher.LastName" class="form-control" />
+        </div>
+
+        <div class="form-group">
+            <label for="middleName">Middle Name</label>
+            <InputText id="middleName" @bind-Value="teacher.MiddleName" class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Submit</button>
+        <button type="button" class="btn btn-secondary" @onclick="Cancel">Cancel</button>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Teacher teacher;
+
+    protected override async Task OnInitializedAsync()
+    {
+        teacher = await TeacherService.GetTeacherAsync(Id);
+    }
+
+    private async Task Update()
+    {
+        await TeacherService.UpdateTeacherAsync(teacher);
+        NavigationManager.NavigateTo("/teachers", forceLoad: true);
+    }
+
+    private void Cancel()
+    {
+        NavigationManager.NavigateTo("/teachers", forceLoad: true);
+    }
+}

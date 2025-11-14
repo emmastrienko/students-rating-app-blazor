@@ -1,0 +1,37 @@
+@page "/student-ratings"
+@inject StudentRatingBlazor.Data.AppDbContext DbContext
+@rendermode InteractiveServer
+
+<PageTitle>Student Ratings</PageTitle>
+
+<h1>Student Ratings</h1>
+
+@if (students == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Subject</th>
+                <th>Rating</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var student in students)
+            {
+                @foreach (var rating in student.Ratings)
+                {
+                    <tr>
+                        <td>@student.FirstName @student.LastName</td>
+                        <td>@rating.Subject.SubjectName</td>
+                        <td>@rating.RatingValue</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+}

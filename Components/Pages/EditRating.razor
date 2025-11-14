@@ -1,0 +1,84 @@
+@page "/ratings/edit/{id:int}"
+@using StudentRatingBlazor.Models
+@using StudentRatingBlazor.Services
+@inject IRatingService RatingService
+@inject IStudentService StudentService
+@inject ISubjectService SubjectService
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
+<h1>Edit Rating</h1>
+
+@if (rating == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <EditForm Model="@rating" OnValidSubmit="Update">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="form-group">
+            <label for="student">Student</label>
+            <InputSelect id="student" @bind-Value="rating.StudentId" class="form-control">
+                <option value="0">Select Student</option>
+                @foreach (var student in students)
+                {
+                    <option value="@student.StudentId">@student.FirstName @student.LastName</option>
+                }
+            </InputSelect>
+        </div>
+
+        <div class="form-group">
+            <label for="subject">Subject</label>
+            <InputSelect id="subject" @bind-Value="rating.SubjectId" class="form-control">
+                <option value="0">Select Subject</option>
+                @foreach (var subject in subjects)
+                {
+                    <option value="@subject.SubjectId">@subject.SubjectName</option>
+                }
+            </InputSelect>
+        </div>
+
+        <div class="form-group">
+            <label for="ratingMonth">Rating Month</label>
+            <InputNumber id="ratingMonth" @bind-Value="rating.RatingMonth" class="form-control" />
+        </div>
+
+        <div class="form-group">
+            <label for="ratingValue">Rating Value</label>
+            <InputNumber id="ratingValue" @bind-Value="rating.RatingValue" class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Submit</button>
+        <button type="button" class="btn btn-secondary" @onclick="Cancel">Cancel</button>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Rating rating;
+    private List<Student> students = new List<Student>();
+    private List<Subject> subjects = new List<Subject>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        rating = await RatingService.GetRatingAsync(Id);
+        students = await StudentService.GetStudentsAsync();
+        subjects = await SubjectService.GetSubjectsAsync();
+    }
+
+    private async Task Update()
+    {
+        await RatingService.UpdateRatingAsync(rating);
+        NavigationManager.NavigateTo("/ratings", forceLoad: true);
+    }
+
+    private void Cancel()
+    {
+        NavigationManager.NavigateTo("/ratings", forceLoad: true);
+    }
+}

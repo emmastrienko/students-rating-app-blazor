@@ -1,0 +1,57 @@
+@page "/ratings"
+@using StudentRatingBlazor.Models
+@using StudentRatingBlazor.Services
+@inject IRatingService RatingService
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
+<PageTitle>Ratings</PageTitle>
+
+<h1>Ratings</h1>
+
+<p>
+    <a href="/ratings/add">Add Rating</a>
+</p>
+
+@if (ratings == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Subject</th>
+                <th>Rating Month</th>
+                <th>Rating Value</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var rating in ratings)
+            {
+                <tr>
+                    <td>@rating.Student?.FirstName @rating.Student?.LastName</td>
+                    <td>@rating.Subject?.SubjectName</td>
+                    <td>@rating.RatingMonth</td>
+                    <td>@rating.RatingValue</td>
+                    <td>
+                        <a href="/ratings/edit/@rating.RatingId">Edit</a> |
+                        <a href="/ratings/delete/@rating.RatingId">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<Rating> ratings;
+
+    protected override async Task OnInitializedAsync()
+    {
+        ratings = await RatingService.GetRatingsAsync();
+    }
+}

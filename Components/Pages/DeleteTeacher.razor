@@ -1,0 +1,52 @@
+@page "/teachers/delete/{id:int}"
+@using StudentRatingBlazor.Models
+@using StudentRatingBlazor.Services
+@inject ITeacherService TeacherService
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
+<h1>Delete Teacher</h1>
+
+@if (teacher == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <p>Are you sure you want to delete this teacher?</p>
+    <p><strong>@teacher.FirstName @teacher.LastName</strong></p>
+
+    <button class="btn btn-danger" @onclick="Delete">Delete</button>
+    <button class="btn btn-secondary" @onclick="Cancel">Cancel</button>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Teacher teacher;
+
+    protected override async Task OnInitializedAsync()
+    {
+        teacher = await TeacherService.GetTeacherAsync(Id);
+    }
+
+    private async Task Delete()
+    {
+        try
+        {
+            await TeacherService.DeleteTeacherAsync(Id);
+            NavigationManager.NavigateTo("/teachers", forceLoad: true);
+        }
+        catch (Exception ex)
+        {
+            // Handle error - could add error display here
+            Console.WriteLine($"Error deleting teacher: {ex.Message}");
+        }
+    }
+
+    private void Cancel()
+    {
+        NavigationManager.NavigateTo("/teachers");
+    }
+}
